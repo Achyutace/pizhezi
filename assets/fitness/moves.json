@@ -1,0 +1,268 @@
+{
+  "_说明": "健身护肤动作说明清单。素材子代理负责填 steps / tips / image / video / source / license；页面只读这个文件。id 是稳定标识，names 是待办文字里可能出现的叫法（用于把待办条目对到动作）。image 是同目录下的文件名，没有就是 null。 dose / deskDose 是可选的建议量：dose 是练习时的量，deskDose 是工位微动作的量，值照抄 ~/.vk-jobs/jobs/fitness_remind.json（弹力带取第一阶段）；静蹲已从计划里取消，量取自参考计划，给旧清单用。",
+  "moves": [
+    {
+      "id": "band-row",
+      "names": [
+        "弹力带划船",
+        "划船"
+      ],
+      "dose": "2 组 × 15 次，最后两三下要吃力",
+      "steps": [
+        "坐在地上双腿伸直，弹力带绕过脚掌，双手握住两端，手臂向前伸直",
+        "挺胸坐直，肩膀放松下沉",
+        "屈肘把手拉向肋骨两侧，肘部贴着身体往后拉，最后夹紧肩胛骨停一秒",
+        "慢慢放回，手臂伸直，带子始终保持有张力"
+      ],
+      "tips": [
+        "别耸肩、别用腰往后仰借力",
+        "发力想着\"肩胛骨往中间夹\"，不是用手臂硬拽"
+      ],
+      "image": "band-row.webp",
+      "video": "https://www.bilibili.com/video/BV1MK421C762",
+      "source": null,
+      "license": "AI 生成"
+    },
+    {
+      "id": "band-external-rotation",
+      "names": [
+        "肩外旋",
+        "弹力带肩外旋"
+      ],
+      "dose": "每侧 2 组 × 15 次",
+      "steps": [
+        "把弹力带固定在和肘部同高的位置，身体侧对固定点站好",
+        "手肘夹紧身侧（可夹一条小毛巾），屈肘 90 度，手握带子停在肚子前",
+        "保持肘部不动，前臂向外转开，像做\"反手\"动作",
+        "转到不能再转为止，停一秒，再慢慢收回起始位"
+      ],
+      "tips": [
+        "肘部要一直夹住身体，别离开",
+        "用轻阻力，速度放慢，不要靠甩"
+      ],
+      "image": "band-external-rotation.webp",
+      "video": "https://www.bilibili.com/video/BV1NuUVBvEoT",
+      "source": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/External_Rotation_with_Band",
+      "license": "Unlicense（公有领域）"
+    },
+    {
+      "id": "ytw",
+      "names": [
+        "Y-T-W",
+        "YTW"
+      ],
+      "dose": "1 组，Y、T、W 各 10 次",
+      "steps": [
+        "俯卧在垫子上，额头轻贴地面，双腿并拢",
+        "双臂向斜上方伸出成 Y 形，拇指朝上，抬离地面一点点，停一秒",
+        "放下，双臂向两侧打开成 T 形，同样拇指朝上，抬起停一秒",
+        "屈肘成 W 形，把肘部往腰两侧收，夹紧肩胛骨，停一秒后放下"
+      ],
+      "tips": [
+        "抬手只要离地几厘米，别抬头、别塞腰",
+        "肩膀远离耳朵，没有重量也会酸，别贪多"
+      ],
+      "image": "ytw.webp",
+      "video": "https://www.bilibili.com/video/BV1t38XzDEWS",
+      "source": null,
+      "license": "AI 生成"
+    },
+    {
+      "id": "wall-sit",
+      "names": [
+        "静蹲",
+        "靠墙静蹲"
+      ],
+      "dose": "2 组 × 30 秒",
+      "steps": [
+        "背部、屁股贴墙站直，双脚往前迈一步，与肩同宽",
+        "背贴着墙慢慢往下滑",
+        "滑到大腿与地面大致平行、膝盖约 90 度，膝盖在脚踝正上方",
+        "手不要撑大腿，保持这个姿势到时间，再顺着墙慢慢站起"
+      ],
+      "tips": [
+        "膝盖别超过脚尖，也别往内扣",
+        "膝盖不舒服就蹲浅一点，不要硬撑"
+      ],
+      "image": "wall-sit.webp",
+      "video": "https://www.bilibili.com/video/BV1PxAoePEhE",
+      "source": null,
+      "license": "AI 生成"
+    },
+    {
+      "id": "dead-bug",
+      "names": [
+        "死虫",
+        "死虫式"
+      ],
+      "dose": "2 组 × 每侧 8 次",
+      "steps": [
+        "仰卧，双手向天花板伸直，髋和膝都屈成 90 度抬起",
+        "呼气，把肋骨往下压，腰贴紧地面，整个动作期间保持",
+        "一条腿慢慢向前伸直，快贴近地面（可同时对侧手臂伸向头顶）",
+        "收回起始位，换另一侧，左右交替"
+      ],
+      "tips": [
+        "腰一旦拱起离地，说明腿放太低，抬高一点再做",
+        "全程慢，呼吸别憋住"
+      ],
+      "image": "dead-bug.webp",
+      "video": "https://www.bilibili.com/video/BV1Bu411V7rW",
+      "source": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Dead_Bug",
+      "license": "Unlicense（公有领域）"
+    },
+    {
+      "id": "side-plank",
+      "names": [
+        "侧桥",
+        "侧平板"
+      ],
+      "dose": "每侧 2 组 × 20–30 秒",
+      "steps": [
+        "侧卧，前臂撑地，肘部在肩正下方，双腿并拢（新手可屈膝，如图）",
+        "收紧核心，把髋部从地面撑起，让肩、髋、膝（或脚）成一条直线",
+        "保持姿势，正常呼吸",
+        "慢慢放下，换另一侧"
+      ],
+      "tips": [
+        "髋别往后塌，也别往前顶",
+        "图中是屈膝版，熟练后可伸直双腿，只用脚侧撑地"
+      ],
+      "image": "side-plank.webp",
+      "video": "https://www.bilibili.com/video/BV1eF3tzjEMk",
+      "source": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Side_Bridge",
+      "license": "Unlicense（公有领域）"
+    },
+    {
+      "id": "wall-chin-tuck",
+      "names": [
+        "靠墙收下巴",
+        "收下巴"
+      ],
+      "dose": "1 组 × 8 次，每次停 10 秒",
+      "deskDose": "想起来就做 1–2 下，每下停 5–10 秒",
+      "steps": [
+        "背靠墙站，后脑勺、肩胛、屁股都贴墙，目视前方",
+        "下巴水平往后收，像要做出\"双下巴\"，后脑勺轻压墙",
+        "保持 5 秒，不要低头",
+        "慢慢放松回起始位"
+      ],
+      "tips": [
+        "是\"往后缩\"，不是\"点头\"，视线要保持水平",
+        "动作很小，轻轻做，脖子不要用力发紧"
+      ],
+      "image": "wall-chin-tuck.webp",
+      "video": "https://www.bilibili.com/video/BV1gZJ7zKE8r",
+      "source": null,
+      "license": "AI 生成"
+    },
+    {
+      "id": "chest-stretch",
+      "names": [
+        "拉胸",
+        "胸部拉伸"
+      ],
+      "dose": "每侧 2 次 × 30 秒",
+      "steps": [
+        "站在门框中间，小臂竖直贴在门框上，肘部屈 90 度，与肩同高",
+        "一只脚向前迈出一步",
+        "身体缓缓向前倾，直到胸前和肩前侧有拉伸感",
+        "保持 20-30 秒，换边或换手臂高度再来一次"
+      ],
+      "tips": [
+        "肩膀别耸起，放松往下沉",
+        "只要有拉伸感，不要痛，别让肩前侧过度被拉"
+      ],
+      "image": "chest-stretch.webp",
+      "video": "https://www.bilibili.com/video/BV1cLszeYEHe",
+      "source": null,
+      "license": "AI 生成"
+    },
+    {
+      "id": "hip-flexor-stretch",
+      "names": [
+        "拉髋屈肌",
+        "髋屈肌拉伸"
+      ],
+      "dose": "每侧 1 次 × 30 秒",
+      "steps": [
+        "单膝跪在垫子上，另一条腿向前，脚掌踩实，双手叉腰",
+        "挺直上身，收紧腹部和跪地一侧的臀部",
+        "身体重心缓缓向前移，直到跪地腿的髋前侧有拉伸感",
+        "保持 20-30 秒，再换另一侧"
+      ],
+      "tips": [
+        "别塌腰，骨盆稍微后倾（卷尾骨）拉伸感会更明显",
+        "前膝别超过脚尖太多，膝盖下垫个垫子更舒服"
+      ],
+      "image": "hip-flexor-stretch.webp",
+      "video": "https://www.bilibili.com/video/BV1CQ4y1q7HK",
+      "source": "https://github.com/yuhonas/free-exercise-db/tree/main/exercises/Kneeling_Hip_Flexor",
+      "license": "Unlicense（公有领域）"
+    },
+    {
+      "id": "wall-angel",
+      "names": [
+        "靠墙天使",
+        "天使"
+      ],
+      "dose": "1 组 × 10 次",
+      "steps": [
+        "背、屁股、后脑勺贴墙站，脚离墙一小步，肘屈 90 度，上臂向两侧打开，手背贴墙",
+        "保持腰部不要大幅拱起，手臂沿墙往上滑到 Y 形",
+        "滑到手背快要离墙的位置，停一秒",
+        "沿墙慢慢滑回起始位"
+      ],
+      "tips": [
+        "手背和肘尽量贴墙，贴不住就只滑到能贴住的高度",
+        "别肋骨外翻、塌腰来凑幅度"
+      ],
+      "image": "wall-angel.webp",
+      "video": "https://www.bilibili.com/video/BV1yjuC6XEhb",
+      "source": null,
+      "license": "AI 生成"
+    },
+    {
+      "id": "scapula-squeeze",
+      "names": [
+        "夹肩胛"
+      ],
+      "deskDose": "想起来就做 1–2 下，每下停 5–10 秒",
+      "steps": [
+        "坐或站直，手臂自然下垂，肩膀放松",
+        "屈肘，把肘部向后拉，同时把两侧肩胛骨往脊柱方向夹紧，胸口打开",
+        "夹紧停 3-5 秒",
+        "慢慢放松回起始位"
+      ],
+      "tips": [
+        "别耸肩，保持肩膀下沉",
+        "发力在肩胛骨之间，不要靠仰头或挺腰代偿"
+      ],
+      "image": "scapula-squeeze.webp",
+      "video": "https://search.bilibili.com/all?keyword=%E5%A4%B9%E8%82%A9%E8%83%9B%20%E6%95%99%E5%AD%A6",
+      "source": null,
+      "license": "AI 生成"
+    },
+    {
+      "id": "chair-extension",
+      "names": [
+        "靠椅背后仰"
+      ],
+      "deskDose": "想起来就做 1–2 下",
+      "steps": [
+        "坐在有靠背的椅子上，背靠椅背上缘，双手十指交扣托住后脑勺",
+        "吸气，把上背部（胸椎）靠着椅背上缘，缓缓向后仰",
+        "仰到上背有舒展感即可，停 2-3 秒，眼睛看向斜上方",
+        "呼气，慢慢回到直立坐姿"
+      ],
+      "tips": [
+        "仰的是上背，不是腰；腰部别塌折",
+        "手托住头，别让脖子向后猛甩，找一把稳的椅子"
+      ],
+      "image": "chair-extension.webp",
+      "video": "https://search.bilibili.com/all?keyword=%E9%9D%A0%E6%A4%85%E8%83%8C%20%E5%90%8E%E4%BB%B0%20%E8%83%B8%E6%A4%8E%E4%BC%B8%E5%B1%95%20%E6%95%99%E5%AD%A6",
+      "source": null,
+      "license": "AI 生成"
+    }
+  ]
+}

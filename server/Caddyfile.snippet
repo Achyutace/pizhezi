@@ -1,0 +1,10 @@
+	# 批折子：自动更新（docs/自动更新.md）。热更新 → pizhezi-updates 服务；安装包和清单是静态文件，不列目录
+	handle_path /pizhezi/updates/* {
+		reverse_proxy 127.0.0.1:8790
+	}
+	handle_path /pizhezi/downloads/* {
+		root * /srv/pizhezi/downloads
+		header *.apk Content-Type application/vnd.android.package-archive
+		header *.json Cache-Control no-cache
+		file_server
+	}

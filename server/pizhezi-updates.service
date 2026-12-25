@@ -1,0 +1,20 @@
+# 批折子热更新服务（server/pizhezi_updates.py），由 server/deploy.sh 安装到 /etc/systemd/system/
+[Unit]
+Description=pizhezi OTA updates (Expo Updates protocol v1, read-only)
+After=network.target
+
+[Service]
+Environment=PZ_UPDATES_DIR=/srv/pizhezi/updates
+Environment=PZ_LISTEN_PORT=8790
+ExecStart=/usr/bin/python3 /opt/pizhezi/pizhezi_updates.py
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+ReadOnlyPaths=/srv/pizhezi/updates
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

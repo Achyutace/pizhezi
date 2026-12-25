@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><title>批折子：对话 + 自动更新 方案</title>
+<style>body{font:16px/1.7 -apple-system,"PingFang SC",sans-serif;max-width:760px;margin:32px auto;padding:0 16px;color:#20231F;background:#F7F3EB}
+h1{font-size:22px}h2{font-size:18px;margin-top:28px;border-bottom:2px solid #F8D766}.q{background:#fff6d6;border:1px solid #E6C44F;border-radius:8px;padding:10px 14px}.risk{color:#BB5345}</style></head><body>
+<h1>批折子：选 Claude 对话 + 自动更新（待你拍板）</h1>
+
+<h2>一、选一个 Claude 跟它对话</h2>
+<p>我的理解：「某个 Claude」= 这台 Mac 上已有的 Claude 会话（桌面端、终端开的都算）。</p>
+<ul>
+<li>新增「对话」页：列出最近 7 天活跃过的会话（标题、所在项目、最后活跃时间），也可以「在某个项目里新开一个」。</li>
+<li>点进某个会话：先显示它最近几轮对话，下面是输入框。发出的话由 Mac 上的转发程序接着那个会话的上下文继续（相当于你在那个窗口里接着说）。</li>
+<li>Claude 要改文件、跑命令时，仍然像现在一样在手机上弹「允许 / 拒绝」。</li>
+<li>ntfy App 里原来的直接对话照旧能用，互不影响。</li>
+</ul>
+<p class="risk">可能出错：如果那个会话此刻正在电脑上跑，两边同时写会乱。做法：会话 2 分钟内有动静就不发，提示「它正在电脑上忙」。</p>
+
+<h2>二、自动更新（仿省米，简化版）</h2>
+<p>省米是三层：热更新（只改界面不用重装）+ 应用内下载安装新包 + 开发版。省米靠 GitHub 自动发版；批折子没有仓库，改成在 Mac 上一条命令发版。</p>
+<ul>
+<li><b>应用内更新安装包</b>：Mac 上一条命令打包 → 上传到服务器（自己的服务器，单独目录，不碰省米）→ 手机打开 App 自动检查，有新版就提示，点一下下载、校验完整性、调起系统安装（覆盖安装，数据保留）。</li>
+<li><b>热更新</b>（可选）：只改了界面和逻辑时，不用重装，App 下次启动自动换新。需要在服务器上加一个很小的更新服务，并带签名防篡改（和省米同样做法）。</li>
+</ul>
+<p class="risk">一次性代价：现在的包用的是公开的调试签名，覆盖安装要求签名一致。换成批折子专属的正式签名，需要<b>最后卸载重装一次</b>，会清空手机上的打卡和留言——我会先加「导出 / 导入数据」，你导出后再重装、导入。之后就再也不用卸载。</p>
+
+<div class="q"><b>要你决定：</b>① 对话的理解对不对；② 热更新这次要不要一起做；③ 同意换正式签名（先导出数据、重装一次）吗。</div>
+</body></html>

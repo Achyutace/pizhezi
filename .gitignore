@@ -1,0 +1,26 @@
+node_modules/
+/android/
+.expo/
+out/
+dist/
+build/
+__pycache__/
+
+# 本机配置与密钥（模板见 .env.example）
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.pass
+*private-key*.pem
+
+# 方正兰亭黑是商业字体，不能随仓库分发（见 README「字体」）
+assets/fonts/*.ttf
+
+# 个人文件
+.claude/settings.local.json
+动漫形象/
+批折子2026年终总结.html
+批折子年终海报.png
+.DS_Store

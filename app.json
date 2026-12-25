@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "批折子",
+    "slug": "pizhezi",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "app.pizhezi",
+      "adaptiveIcon": {
+        "backgroundColor": "#F8D766",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      }
+    },
+    "plugins": [
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true,
+            "useLegacyPackaging": true
+          }
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "选择要发给 Claude 的图片",
+          "cameraPermission": "拍照发给 Claude",
+          "microphonePermission": false
+        }
+      ]
+    ]
+  }
+}

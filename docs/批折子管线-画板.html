@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>批折子管线画板</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--pri:#FBC82F;--soft:#FDE9AE;--deep:#805A0C;--page:#F5EFE2;--frame:#EAE1CE;--card:#FFFDF8;--ink:#20231F;--ink2:#5A5D54;--red:#B4473A}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 "Lantinghei SC","PingFang SC","Noto Sans SC",sans-serif;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit;border:0;border-radius:8px}
+button{cursor:pointer;background:var(--page);min-height:44px;padding:8px 14px}
+button:hover{background:var(--soft)}
+button.go{background:var(--pri)}button.go:hover{background:#f3bb12}
+button.txt{background:none;color:var(--deep);padding:4px 6px}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+h1,h2,p{margin:0}
+header{padding:18px 24px 14px;display:flex;gap:12px 28px;align-items:center;flex-wrap:wrap}
+h1{font-size:clamp(28px,3.6vw,42px);line-height:1.1;font-weight:700;flex:1 1 auto}
+nav{display:flex;gap:6px}
+nav button{background:var(--card)}nav button[aria-pressed=true]{background:var(--pri)}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+
+/* 本质 */
+#board{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}
+.half{padding:22px 24px;overflow:auto;transition:background .25s}
+#mac{background:var(--frame)}#me{background:var(--pri)}
+#mac.over{background:var(--soft)}
+#mac.dead{background:var(--red);color:#fff}
+.half h2{font-size:24px;line-height:1.2}
+.half>p{margin:2px 0 16px;font-size:15px}
+#mac>p{color:var(--ink2)}#mac.dead>p{color:#fff}
+.slip{background:var(--card);border-radius:10px;padding:14px 16px;margin-bottom:10px;max-width:560px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.slip.drag{position:relative;z-index:9;cursor:grabbing;transition:none}
+.slip.leave{transition:transform .35s ease-in,opacity .35s;opacity:0}
+.slip>button{all:unset;display:block;width:100%;cursor:inherit;font-size:18px;font-weight:700;line-height:1.35}
+.slip>button:focus-visible{outline:3px solid var(--deep)}
+.slip .cost{font-size:15px;color:var(--ink2);margin-top:3px}.slip .hot{color:var(--red);font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts input{background:var(--page);padding:8px 12px;min-height:44px;flex:1 1 180px}
+.line{background:var(--card);color:var(--ink);border-radius:10px;padding:8px 8px 8px 14px;margin-bottom:8px;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.line b{display:block;font-size:16px}.line button{flex:none}
+.lab{font-size:15px;margin:12px 0 6px}
+.empty{font-size:22px;font-weight:700;padding:28px 0}
+footer{padding:12px 24px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center}
+#say{grid-column:1/-1;font-size:16px;min-height:25px}
+#say b{font-size:20px}
+.track{position:relative}
+#bars{display:flex;align-items:flex-end;height:44px}
+#bars i{flex:1;display:flex;justify-content:center;align-items:flex-end;height:100%}
+#bars i::before{content:"";width:56%;height:var(--h);background:var(--frame);border-radius:3px 3px 0 0;filter:brightness(.86)}
+#bars i.on::before{background:var(--red);filter:none}
+#day{width:100%;margin:0;height:28px;accent-color:var(--deep);display:block}
+#toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--card);border-radius:10px;padding:10px 12px 10px 18px;display:flex;gap:10px;align-items:center;width:max-content;max-width:calc(100vw - 32px);z-index:20}
+#toast button{background:none;color:var(--pri);flex:none}
+
+/* 另外两页 */
+.sheet{flex:1;overflow:auto;padding:14px 24px 48px}
+.in{width:100%;max-width:1040px;margin:0 auto}
+.sheet h2{font-size:24px;margin:34px 0 12px}.sheet h2:first-child{margin-top:8px}
+.kill{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:4px 20px;background:var(--card);border-radius:10px;padding:12px 16px;margin-bottom:6px}
+.kill s{text-decoration-color:var(--red);text-decoration-thickness:2px;font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs span{background:var(--frame);padding:8px 14px;border-radius:8px}.tabs .n{background:var(--pri)}.tabs s{color:var(--ink2)}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rules p{background:var(--soft);border-radius:10px;padding:14px 16px;font-size:15px}.rules b{display:block;font-size:18px;line-height:1.35;margin-bottom:4px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:16px}.bar p{font-size:20px;font-weight:700;flex:1 1 320px}
+#ideas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#ideas button{text-align:left;background:var(--card);transition:opacity .3s,background .3s}
+#ideas button.sel{background:var(--soft)}
+#ideas button.out{opacity:.28}#ideas button.keep{background:var(--pri)}
+#why{min-height:52px;margin-top:14px;font-size:16px}
+.core{border-radius:12px;padding:26px 24px;background:var(--card);margin-bottom:12px}
+.core b{font-size:clamp(24px,3.4vw,36px);line-height:1.25;display:block}.core.win{background:var(--pri)}.core.lost b{text-decoration:line-through;text-decoration-color:var(--red)}
+@media(max-width:700px){
+ header{padding:14px 16px 10px}nav{width:100%}nav button{flex:1;padding:8px 6px;font-size:15px}
+ body{height:auto;min-height:100%}
+ #board{grid-template-columns:minmax(0,1fr)}#me{order:-1}.half{padding:16px;overflow:visible}
+ footer{padding:10px 16px 14px;position:sticky;bottom:0;background:var(--page)}.sheet{padding:10px 16px 40px}
+ .kill,.rules{grid-template-columns:minmax(0,1fr)}#ideas{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>下一步在谁手里</h1>
+  <nav aria-label="画板">
+    <button data-v="core" aria-pressed="true">本质</button>
+    <button data-v="cut" aria-pressed="false">能删掉什么</button>
+    <button data-v="path" aria-pressed="false">怎么收到这的</button>
+  </nav>
+</header>
+
+<main id="core">
+  <div id="board">
+    <section class="half" id="mac"><h2>在机器</h2><p id="macp"></p><div id="macl"></div></section>
+    <section class="half" id="me"><h2>在你</h2><p id="mep"></p><div id="mel"></div></section>
+  </div>
+  <footer>
+    <div id="say" aria-live="polite"></div>
+    <button id="play">从头放</button>
+    <div class="track"><div id="bars" aria-hidden="true"></div>
+    <input id="day" type="range" min="0" max="20" value="20" aria-label="日期"></div>
+  </footer>
+</main>
+
+<main id="cut" class="sheet" hidden><div class="in">
+  <h2>八个口子，说的都是同一句</h2>
+  <div id="kills"></div>
+  <h2>底栏跟着变</h2>
+  <div class="tabs"><span class="n">折子</span><span>今日</span><span>＋</span><span>对话</span><span>设置</span><span><s>任务</s></span><span><s>审批</s></span><span><s>密钥</s></span></div>
+  <h2>只要守住三条</h2>
+  <div class="rules">
+    <p><b>一件事只有一张折子</b>同一个原因失败 62 次，还是那一张。</p>
+    <p><b>了结看事实</b>机器自己去核对，办好了折子就消失。查不到的事，才由你说了算。</p>
+    <p><b>拿不准，就算在你</b>沉默不算同意。撤不回、代表你本人的事，除非你写明条件交出去，否则每次都回到你手里，仍用手机签名。</p>
+  </div>
+</div></main>
+
+<main id="path" class="sheet" hidden><div class="in">
+  <div class="bar"><p id="stt"></p><button class="go" id="next"></button><button class="txt" id="back">退一步</button></div>
+  <div id="stage"></div>
+</div></main>
+
+<div id="toast" role="status" hidden><span></span><button>撤销</button></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const D=['12-02','12-03','12-04','12-05','12-06','12-07','12-08','12-09','12-10','12-11','12-12','12-13','12-14','12-15','12-16','12-17','12-18','12-19','12-20','12-21','12-22'];
+const at=d=>D.indexOf(d), LAST=20;
+// 总线留存里当天的失败、卡住、@你、登录请求、验证码消息数；第二组是当天的汇报期数
+const MSG=[3,4,7,98,26,18,17,13,14,21,11,35,8,9,4,70,4,4,4,4,0], DIG=[3,2,2,2,2,2,2,2,2,2,1,0,2,2,2,2,2,2,2,2,1];
+const days=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[at('12-'+k),v]));
+const FS=days({'05':1,'06':4,'07':4,'08':4,'09':4,10:3,11:4,12:4,13:4,14:4,15:4,16:4,17:4,18:4,19:4,20:4,21:2});
+const WP=days({'05':94,'06':17,'07':8,'08':8,'09':5,10:4,11:8,12:4,13:7,14:1,15:3,17:65});
+const OJ=days({'06':1,'07':1,'08':1,10:1,11:1,12:1,14:1,15:1});
+const XA=days({'04':2,'05':3,'06':3,'07':3,'08':3,'09':3,10:3,11:2});
+// k: nod 点头 / give 给一样东西 / hand 亲手做。a、b 为日期；b 空 = 到今天还没了结；end = 当时怎么了结的；c = 课程日期，不计入 24 件
+const sp=s=>/^[A-Z]/.test(s)?' '+s:s;
+const login=(s,a)=>({id:'login'+s,t:`让它登录${sp(s)}？`,cost:'不准，用到它的任务就停着。',a,b:a,k:'nod',yes:'只准这次',always:'以后都准',keep:`登录${sp(s)}`,end:'当天就批了'});
+const F=[
+{id:'quiz5',t:'答完自测练习五',cost:'12-23 周三 23:30 截止，过期作废。',hot:1,a:'12-17',k:'give',ph:'例如 1D 2C 3A',yes:'交回去',done:'填好答案，截图给你看过再提交'},
+{id:'climb',t:'准备攀岩课的理论和绳结考试',cost:'约 12-24，群里没写准日期。',a:'12-21',k:'hand',c:1},
+{id:'group',t:'「自己吓自己」这个群不归档？',cost:'不定，新消息就一直暂存着。',a:'12-02',k:'nod',yes:'不归档',always:'陌生群一律不归档',keep:'陌生群一律不归档'},
+{id:'pwd',t:'把推送密码移进钥匙串？',cost:'不办，它就继续明文放在记忆文件里。',a:'12-02',k:'nod',yes:'移进去'},
+{id:'move',t:'个人项目迁到哪台服务器',cost:'不定就不迁，现状照旧。',a:'12-02',k:'give',ph:'服务器，或「先不迁」',yes:'交回去',done:'按你定的办'},
+{id:'apk',t:'装新安装包，登记手机签名',cost:'不办，手机上点的授权 Mac 不认。',a:'12-02',b:'12-03',k:'hand',end:'登记好了，但汇报一直念到 12-22'},
+{id:'rule1',t:'把通用规矩写进全局说明？',cost:'不办就维持原状。',a:'12-02',b:'12-03',k:'nod',yes:'写进去'},
+{id:'rule2',t:'放宽全局记忆的读取？',cost:'不办就维持原状。',a:'12-02',b:'12-03',k:'nod',yes:'放宽'},
+{id:'board',t:'重新登录教学网工具',cost:'不办，课程看板不更新。',a:'12-02',b:'12-04',k:'hand',end:'看板恢复了，但汇报一直念到 12-22'},
+{id:'sms',t:'在手机上装短信转发',cost:'不办，验证码要手抄。',a:'12-02',b:'12-03',k:'hand'},
+{id:'claude',t:'续上 Mac 的 Claude 登录',cost:'12-09 起会失效，自动任务全停。',hot:1,a:'12-02',b:'12-14',k:'hand',end:'断了约两天才续上，汇报仍念到 12-22'},
+{id:'essay',t:'交马原论文',cost:'今晚 23:59 截止。',hot:1,a:'12-03',b:'12-03',k:'hand',c:1},
+login('Canvas','12-03'),login('OpenJudge','12-03'),login('教学网','12-03'),
+{id:'jxwpwd',t:'给教学网的密码',cost:'不给就登不上。',a:'12-03',b:'12-03',k:'give',ph:'画板里别填真密码',yes:'交回去',done:'存进钥匙串，接着登录',end:'当晚就给了'},
+{id:'oj',t:'OpenJudge 写好了，交吗？',cost:'不点就不交；截止时间没查到。',a:'12-04',b:'12-15',k:'nod',yes:'交这一批',always:'以后过了样例就交',keep:'OpenJudge 过了样例就交',m:OJ,end:'同一个问题前后 @ 了你 7 次'},
+{id:'quiz3',t:'答完自测练习三',cost:'12-10 23:30 截止，过期作废。',hot:1,a:'12-04',b:'12-10',k:'give',ph:'例如 1D 2C 3A',yes:'交回去',done:'填好答案，截图给你看过再提交',end:'当时没做，错过了'},
+{id:'xa',t:'信安作业程序坏了，机器没修好，先停掉？',cost:'不停，它每天报错 3 次。',a:'12-04',b:'12-11',k:'nod',yes:'先停掉',m:XA},
+{id:'feishu',t:'给一个飞书文档链接',cost:'不给，产品反馈只存在本地。',a:'12-05',b:'12-21',k:'give',ph:'粘贴链接',yes:'交回去',done:'补推积压的反馈，以后自动同步',m:FS,end:'给了一个链接，积压的 19 条当场补推完'},
+{id:'wall',t:'换壁纸一直失败，先停掉？',cost:'不停，它会一直试、一直报。',a:'12-05',b:'12-17',k:'nod',yes:'先停掉',m:WP},
+{id:'nosample',t:'没有样例的题，也让它做？',cost:'不定就不做。',a:'12-06',b:'12-15',k:'nod',yes:'做这几题',always:'以后都做',keep:'没样例的题也做',m:OJ},
+{id:'xigai',t:'交习概论文',cost:'12-08 课前交纸质版，18:00 前发电子版。',hot:1,a:'12-07',b:'12-08',k:'hand',c:1},
+{id:'quiz4',t:'答完自测练习四',cost:'12-17 23:30 截止，过期作废。',a:'12-10',b:'12-11',k:'give',ph:'例如 1D 2C 3A',yes:'交回去',done:'填好答案，截图给你看过再提交'},
+login('希冀','12-11'),
+{id:'xijicode',t:'填希冀的图形验证码',cost:'到电脑前再开始计时，不填就登不上。',a:'12-11',b:'12-11',k:'hand',end:'当时 3 次都超时'},
+{id:'exam',t:'参加数算上机考试',cost:'12-16 周三上午。',hot:1,a:'12-14',b:'12-16',k:'hand',c:1},
+login('树洞','12-21')
+];
+const KEPT=[['登录 Canvas','12-03'],['登录 OpenJudge','12-03'],['登录教学网','12-03'],['登录树洞','12-21']];
+
+let day=LAST, back={}, taken={}, open=null, timer=0, undo=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mine=d=>F.filter(f=>at(f.a)<=d&&(!f.b||d<=at(f.b))&&!(f.id in back&&back[f.id].d<=d)).sort((x,y)=>(y.hot||0)-(x.hot||0)||(y.c||0)-(x.c||0));
+const later=(f,d)=>Object.entries(f.m||{}).reduce((s,[k,v])=>s+(+k>d?v:0),0);
+
+function draw(){
+  const now=mine(day);
+  if(!now.some(f=>f.id===open)) open=now[0]?.id??null;
+  $('mep').textContent=now.length?`${now.length} 张折子。${innerWidth>700?'拖回左边，或点按钮，就是批了。':'点按钮，就是批了。'}`:'';
+  $('mel').innerHTML=now.map(f=>`<article class="slip" data-id="${f.id}"><button aria-expanded="${f.id===open}">${esc(f.t)}</button>
+    <p class="cost${f.hot?' hot':''}">${esc(f.cost)}</p>${f.id===open?acts(f):''}</article>`).join('')||'<p class="empty">没有轮到你的事。</p>';
+  const dead=day===at('12-12')||day===at('12-13');
+  const kept=[...KEPT.filter(([,d])=>at(d)<=day).map(x=>x[0]),...Object.entries(back).filter(([,b])=>b.keep&&b.d<=day).map(([,b])=>b.keep)].filter((x,i,a)=>!taken[x]&&a.indexOf(x)===i);
+  const doing=Object.entries(back).filter(([,b])=>b.d<=day&&!b.keep);
+  $('mac').classList.toggle('dead',dead);
+  $('macp').textContent=dead?'停了：Claude 登录过期。它自己走不动，下一步就到了你那边。':'它自己走，不出声。走不动了，才过到右边。';
+  $('macl').innerHTML=doing.map(([,b])=>`<div class="line"><span><b>${esc(b.t)}</b>${esc(b.done)}，核对过就了结</span></div>`).join('')
+    +(kept.length?'<p class="lab">你交给它的，不再问</p>':'')+kept.map(k=>`<div class="line"><b>${esc(k)}</b><button data-take="${esc(k)}">收回</button></div>`).join('')
+    +(day>=at('12-21')?'<div class="line"><span><b>马原期末，01-03 周日 14:00</b>临近了再过到你那边</span></div>':'');
+  const n=MSG[day]+DIG[day];
+  $('say').innerHTML=day===LAST?`今天在你手里 <b>${now.length}</b> 件。21 天里打扰过你 <b>413</b> 条，归起来约 <b>24</b> 件事。画板里的操作不会真的执行。`
+    :`${D[day]}，当时打扰了你 <b>${n}</b> 条，其实在你手里的是 <b>${now.length}</b> 件。`;
+  $('day').value=day;$('day').setAttribute('aria-valuetext',D[day]);
+  [...$('bars').children].forEach((e,i)=>e.classList.toggle('on',i===day));
+}
+function acts(f){
+  if(f.k==='nod')return `<div class="acts"><button class="go" data-do="yes">${f.yes}</button>${f.always?`<button data-do="always">${f.always}</button>`:''}<button data-do="no">不办了</button></div>`;
+  if(f.k==='give')return `<div class="acts"><input id="ans" aria-label="${esc(f.t)}" placeholder="${esc(f.ph)}"><button class="go" data-do="give">${f.yes}</button><button data-do="no">不办了</button></div>`;
+  return `<div class="acts"><button class="go" data-do="hand">假设我做完了</button><button data-do="no">不办了</button></div><p class="cost">真用起来没有这个键：机器查到做好了，折子自己消失。</p>`;
+}
+function give(f,how){
+  if(how==='give'&&!$('ans').value.trim()){ $('ans').focus(); return; }
+  const b={d:day,t:f.t.replace(/？$/,''),done:how==='no'?'按你说的，不办':how==='hand'?'你做完了':f.done||(how==='yes'?'照你说的办':'')};
+  if(how==='always')b.keep=f.keep;
+  const n=later(f,day), was=f.end&&day<LAST?`当时：${f.end}。`:'';
+  const el=document.querySelector(`[data-id="${f.id}"]`);
+  el.style.transform=innerWidth>700?'translateX(-70%)':'translateY(60%)';el.classList.add('leave');
+  setTimeout(()=>{ back[f.id]=b; draw();
+    toast((n?`这一下，后面 ${n} 条都不会来了。`:how==='always'?'交出去了，这类事不再问你。':'下一步回到机器。')+was,()=>{delete back[f.id];open=f.id;draw()});},260);
+}
+function toast(t,u){ clearTimeout(timer.t); undo=u; $('toast').firstChild.textContent=t; $('toast').hidden=false; timer={...timer,t:setTimeout(()=>$('toast').hidden=true,7000)}; }
+$('toast').lastChild.onclick=()=>{undo?.();$('toast').hidden=true};
+
+// 点开、按钮
+$('mel').addEventListener('click',e=>{
+  const s=e.target.closest('.slip'); if(!s||moved)return;
+  const f=F.find(x=>x.id===s.dataset.id), b=e.target.closest('[data-do]');
+  if(b)return give(f,b.dataset.do);
+  if(e.target.closest('input'))return;
+  if(open!==f.id){open=f.id;draw()}
+});
+$('mel').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ans'){e.preventDefault();e.target.closest('.acts').querySelector('.go').click()}});
+$('macl').addEventListener('click',e=>{const k=e.target.dataset.take; if(!k)return; taken[k]=1; draw(); toast(`收回了。下次要「${k}」，会先问你。`,()=>{delete taken[k];draw()});});
+// 拖过界 = 交回去
+let g=null, moved=false;
+const isOver=e=>{const r=$('mac').getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom};
+$('mel').addEventListener('pointerdown',e=>{moved=false;const s=e.target.closest('.slip');if(!s||e.target.closest('input,[data-do]')||e.button)return;g={s,x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{ if(!g)return; const x=e.clientX-g.x,y=e.clientY-g.y;
+  if(!moved&&Math.hypot(x,y)<8)return; moved=true; g.s.classList.add('drag'); $('me').style.overflow='visible'; g.s.style.transform=`translate(${x}px,${y}px)`; $('mac').classList.toggle('over',isOver(e)); });
+const drop=e=>{ if(!g)return; const s=g.s; g=null; if(!moved)return; const ok=e.type==='pointerup'&&isOver(e);
+  $('mac').classList.remove('over'); s.classList.remove('drag'); s.style.transform=''; $('me').style.overflow='';
+  setTimeout(()=>moved=false,0);
+  if(!ok)return; const f=F.find(x=>x.id===s.dataset.id);
+  if(f.k==='give'){open=f.id;draw();$('ans').focus();toast('这张要你给一样东西，填上再交回去。',null)} else give(f,f.k==='nod'?'yes':'hand'); };
+addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
+
+// 时间轴
+const top=Math.max(...MSG.map((m,i)=>m+DIG[i]));
+$('bars').innerHTML=MSG.map((m,i)=>`<i style="--h:${Math.max(3,(m+DIG[i])/top*100)}%"></i>`).join('');
+const stop=()=>{clearInterval(timer.p);timer={...timer,p:0};$('play').textContent='从头放'};
+$('day').oninput=e=>{stop();day=+e.target.value;open=null;$('me').scrollTop=0;draw()};
+$('play').onclick=()=>{ if(timer.p)return stop(); day=0;draw();$('play').textContent='停'; timer={t:timer.t,p:setInterval(()=>{ if(day>=LAST)return stop(); day++;open=null;draw(); },1100)}; };
+
+// 能删掉什么
+$('kills').innerHTML=[
+['审批奏折','下一步在你，只这一次。'],
+['网站授权','把一类下一步提前交出去。5 个网站里有 4 个，你最后都批了一年。'],
+['密钥页','交回去的时候，顺手带上一个密码。'],
+['对话里的允许 / 拒绝','和审批奏折是同一件事，只是换了个地方出现。'],
+['@你','就是一张折子。可现在你点了「处理了」，机器并不知道，第二天又来问。'],
+['任务红点','下一步在机器，本来就不该找你。想看，点「在机器」那一半。'],
+['早晚汇报','把折子又抄了一遍，抄本会过时：今早说有 5 件等你，其中 3 件早就办完了。'],
+['待办文件','又一份抄本，12-03 之后就没更新过。']
+].map(([a,b])=>`<div class="kill"><s>${a}</s><span>${b}</span></div>`).join('');
+
+// 怎么收到这的
+const I=[
+['家训','只立规矩，没写到才问','遇到头一回的事就没话可依'],['默认施行','只公布将做什么，你负责拦','交作业撤不回，沉默不能当同意'],['只问一次','一件事问过就不再出声','没看见就过期，自测练习三正是这样'],['分诊台','一次只给最要紧的一件','只管排序，说不出谁该进队'],['趁你在场','够得着你时才递上来','你久不在场，期限照样到'],
+['打扰配额','每天只许打扰几次','坏事扎堆那天就不够用'],['管家交成品','做到最后一步再给你验收','验证码、答题做不出半成品'],['对账现实','只看想要的和实际的差','看得见差距，说不出该不该找你'],['不可代之物','只要机器替不了的东西','keep'],['主人召见','从不推送，你问才答','凡有期限的事都会错过'],
+['对账器','复查通过才算了结','定不定得下来，机器查不到'],['暂停的程序','停在问题处，你答了接着跑','机器重启，停点就丢'],['只记流水账','待办全靠现算','漏记一笔就永远挂着'],['依赖图','上游变了才重算','外部网站悄悄变，它不知道'],['缺了才要','走到缺东西才打断','临用才问，有截止的来不及'],
+['通行证','回答就是发证','程序坏了不是缺证'],['租约','每件事到期必有结局','自动关掉会埋住真问题'],['按根因归并','同因一条，修好即消','修不修得好，它不管'],['注意力限流','按错过的代价排队','只管排队，不会了结'],['缺口加回执','什么没达成，你签过什么','keep'],
+['单张折子','一件事一张，按一个键','只有按键，答不了题'],['回一句话','说或贴都行','听错了，也当不了签名'],['先办后撤','办完给十分钟反悔','提交、发信反悔不了'],['锁屏按钮','在通知上长按就批','划掉就没了'],['每日一叠','一天滑完一叠','十分钟的急事等不到'],
+['立规矩','每次都问要不要以后都这样','冒名的事不能一劳永逸'],['欠账单','按拖欠的损失排序','不紧急但有截止的会沉底'],['倒计时','只看还剩多久','没有截止的故障没处放'],['活折子','同一张持续更新，办好即撤','keep'],['晚间奏事','睡前口头过一遍','嘈杂、听错、签不了名']];
+let st=0,sel=null;
+const S=[['三个方向各自想，先摊开 30 个','筛一遍'],['逐个找它装不下的事，剩 3 个','合成一句'],['三个说的是同一件事：缺你一句话','再撞一次'],['撞破了，换成更底下的一句','回到画板']];
+function path(){
+  $('stt').textContent=S[st][0];$('next').textContent=S[st][1];$('back').hidden=!st;
+  if(st<2){ $('stage').innerHTML=`<div id="ideas">${I.map((x,i)=>`<button data-i="${i}" class="${st&&x[2]!=='keep'?'out':st?'keep':''}${sel===i?' sel':''}">${x[0]}</button>`).join('')}</div><p id="why">${sel===null?'点一个，看它的意思和败在哪。':`<b>${I[sel][0]}</b>：${I[sel][1]}。${I[sel][2]==='keep'?'留下了。':'败在：'+I[sel][2]+'。'}`}</p>`; }
+  else $('stage').innerHTML=`<div class="core${st>2?' lost':''}"><b>折子就是缺你的一句话</b><p>把 21 天的消息重放一遍，413 条归成约 24 件事（归并靠人工判断；光是换壁纸失败就占 224 条）。</p></div>`+(st>2?`<div class="core"><p>破在这里：24 件里有 5 件要你动手，比如填验证码、装安装包，缺的不是话。写论文、去考试也放不进去。</p></div><div class="core win"><b>下一步在谁手里</b><p>表态、给东西、亲手做，都放得下。你说过的话，只是让下一步留在机器那边的办法。</p></div>`:'');
+}
+$('stage').onclick=e=>{const i=e.target.dataset.i;if(i!==undefined){sel=+i;path()}};
+$('next').onclick=()=>{ if(st===3)return view('core'); st++;path()};
+$('back').onclick=()=>{st--;path()};
+function view(v){ stop(); for(const i of['core','cut','path'])$(i).hidden=i!==v; document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v)); $('toast').hidden=true; }
+document.querySelector('nav').onclick=e=>e.target.dataset.v&&view(e.target.dataset.v);
+path();draw();
+}
+</script>
+</body>
+</html>
